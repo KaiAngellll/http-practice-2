@@ -1,0 +1,656 @@
+{
+  "info": {
+    "_postman_id": "619ceb66-ddfc-43ac-977a-21ec77566049",
+    "name": "HTTP practice 2 Бирюкова А.А.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52818738"
+  },
+  "item": [
+    {
+      "name": "получить все продукты",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test (\"статус должен быть 200\", function () { pm.response.to.have.status(200); });\r",
+              "pm.test (\"content-Type = application/json\", function () { pm.response.to.have.header(\"content-Type\", \"application/json; charset=utf-8\");\r",
+              "});\r",
+              "pm.test (\"cache-Control содержит max-age, если присутствует\", function () {\r",
+              "    let cacheHeader = pm.response.headers.get(\"Cache-Control\") || ''; \r",
+              "    if (cacheHeader) pm.expect(cacheHeader).to.include(\"max-age\");\r",
+              "    });\r",
+              "pm.test (\"в ответе есть поле products - массив\", function () { \r",
+              "    let jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData.products).to.have.property('products').that.is.an(\"array\").that.is.not.empty;\r",
+              "});\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=180",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/products?limit=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Один продукт по ID (существующий)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"статус 200\", () => pm.response.to.have.status(200) );\r",
+              "pm.test(\"есть id, title, price, category\", () => {\r",
+              "    let json = pm.response.json();\r",
+              "    pm.expect(json.id).to.equal(1);\r",
+              "    pm.expect(json).to.have.property(\"title\").that.is.a(\"string\");\r",
+              "    pm.expect(json).to.have.property(\"price\").that.is.a(\"number\");\r",
+              "    pm.expect(json).to.have.property(\"category\");\r",
+              "});\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/products/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Несуществующий продукт (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"ожидаем 404 Not Found\", () => pm.response.to.have.status(404));\r",
+              "pm.test(\"в теле есть message\", () => {\r",
+              "    let json = pm.response.json();\r",
+              "    pm.expect(json).to.have.property(\"message\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Поиск продуктов (q=phone)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"статус 200\", () => pm.response.to.have.status(200));\r",
+              "pm.test(\"найдено хотя бы 1 продукт\", () => {\r",
+              "    let json = pm.response.json();\r",
+              "    pm.expect(json.products.length).to.be.at.least(1);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products/search?q=phone&limit=5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "phone"
+            },
+            {
+              "key": "limit",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Добавить новый продукт",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 201 Created\", () => {\r",
+              "    pm.response.to.have.status(201);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Вернулся созданный объект с id\", () => {\r",
+              "    let json = pm.response.json();\r",
+              "    \r",
+              "    pm.expect(json).to.have.property(\"id\").that.is.a(\"number\");\r",
+              "    pm.expect(json.title).to.equal(\"Super Test Phone 2025\");\r",
+              "});\r",
+              "pm.collectionVariables.set(\"lastCreatedId\", pm.response.json().id);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"title\": \"super test phone 2026\",\r\n\"description\": \"created via postman practice\",\r\n\"price\": 899,\r\n\"brand\": \"practiceBrand\",\r\n\"category\": \"smartphones\",\r\n\"stock\": 42\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/products/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "add"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Полное обновление продукта",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Cтaтус 200 или 404\", () => pm.expect([200, 404]).to.include(pm.response.code));\r",
+              "if (pm.response.code === 200) {\r",
+              "    let json = pm.response.json();\r",
+              "    pm.test(\"title обновился\", () => pm.expect(json.title).to.equal(\"UPDATED - Super Test Phone\"));\r",
+              "    pm.test(\"price обновился\", () => pm.expect(json.price).to.equal(1299));\r",
+              "} else {\r",
+              "    console.log(\"404 – нормально после DELETE\");\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"title\": \"UPDATED - Super Test Phone\",\r\n    \"description\": \"Fully updated via PUT\",\r\n    \"price\": 1299,\r\n    \"brand\": \"PracticeBrand\",\r\n    \"category\": \"smartphones\",\r\n    \"stock\": 10\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/products/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Частичное обновление (только price)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Cratyc 200 или 404\", () => pm.expect([200, 404]).to.include(pm.response.code));\r",
+              "if (pm.response.code === 200) {\r",
+              "    let json = pm.response.json();\r",
+              "    pm.test('price = 1499', () => pm.expect(json.price).to.equal(1499));\r",
+              "} else {\r",
+              "    console.log(\"404 — нормально после DELETE\");\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"price\": 1499\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/products/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Попытка удалить несуществующий продукт",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"ожидаем 404\", () => pm.response.to.have.status(404));"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Некорректный JSON (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ожидаем 400 Bad Request\", () => pm.response.to.have.status(400));\r",
+              "pm.test(\"Ecrb message\", () => pm.expect(pm.response.json()).to.have.property(\"message\"));"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"title\": \"bad json\",\r\n    \"price\": 100\r\n}\r\n"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/products/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "add"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Запрос с неверным методом (симуляция 405)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"405 или 404/200 (API может не строго проверять)\", () => {\r",
+              "    pm.expect([405, 404, 200]).to.include(pm.response.code);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "продукты с лимитом и skip (пагинация)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));\r",
+              "pm.test(\"Ровно 5 продуктов\", () => {\r",
+              "    pm.expect(pm.response.json().products).toBe.an(\"array\").lengthOf(5);\r",
+              "});\r",
+              "pm.test(\"total, skip, limit корректны\", () => {\r",
+              "    let json = pm.response.json();\r",
+              "    pm.expect(json.total).toBe.a(\"number\");\r",
+              "    pm.expect(json.skip).to.equal(10);\r",
+              "    pm.expect(json.limit).to.equal(5);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/products?limit=5&skip=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            },
+            {
+              "key": "skip",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Продукты по категории (smartphones)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Стратус 200\", () => pm.response.to.have.status(200));\r",
+              "pm.test(\"Все продукты — smartphones\", () => {\r",
+              "    pm.response.json().products.forEach(p => {\r",
+              "    pm.expect(p.category).to.equal(\"smartphones\");\r",
+              "    });\r",
+              "});\r",
+              "pm.test(\"Есть хотя бы 1 продукт\", () => {\r",
+              "    pm.expect(pm.response.json().products.length).toBe.above(0);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept-Language",
+            "value": "ru-RU,ru;q=0.9,en;q=0.8",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/products/category/smartphones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "category",
+            "smartphones"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "слишком много запросов",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Ожидаем 429 или хотя бы 4xx/5xx\", () => {\r",
+              "    pm.expect([429, 400, 401, 403, 404, 429, 500, 502, 503, 504]).to.include(pm.response.code);\r",
+              "});\r",
+              "\r",
+              "if (pm.response.headers.has(\"Retry-After\")) {\r",
+              "    console.log(\"Retry-After: \" + pm.response.headers.get(\"Retry-After\"));\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/http/429",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "http",
+            "429"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Долгий ответ (delay=5000 мс) для тренировки timeout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Статус 200\", () => pm.response.to.have.status(200));\r",
+              "pm.test(\"Время ответа > 4500 мс\", () => {\r",
+              "    pm.expect(pm.response.responseTime).to.be.above(4500);\r",
+              "    console.log('Время: ${pm.response.responseTime} мс');\r",
+              "});\r",
+              "pm.test(\"Есть продукты\", () => {\r",
+              "    pm.expect(pm.response.json()).to.have.property(\"products\").that.is.an(\"array\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/prodducts?delay=5000&limit=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "prodducts"
+          ],
+          "query": [
+            {
+              "key": "delay",
+              "value": "5000"
+            },
+            {
+              "key": "limit",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "lastCreatedId",
+      "value": ""
+    }
+  ]
+}
